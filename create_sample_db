@@ -1,0 +1,86 @@
+# --------------------
+# Sample DB creation (FIXED)
+# --------------------
+def create_sample_db(path: str = DB_PATH) -> str:
+    conn = sqlite3.connect(path)
+    cur = conn.cursor()
+    cur.executescript(textwrap.dedent("""
+        DROP TABLE IF EXISTS usermaster;
+        DROP TABLE IF EXISTS department;
+        DROP TABLE IF EXISTS UserSkillAndRatings;
+
+        CREATE TABLE department (
+            dept_id INTEGER PRIMARY KEY,
+            dept_name TEXT NOT NULL
+        );
+
+        CREATE TABLE usermaster (
+            user_id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL,
+            email TEXT,
+            dept_id INTEGER,
+            salary REAL,
+            hire_date TEXT,
+            FOREIGN KEY(dept_id) REFERENCES department(dept_id)
+        );
+
+        CREATE TABLE UserSkillAndRatings (
+            id INTEGER PRIMARY KEY,
+            user_id INTEGER,
+            skill TEXT,
+            rating INTEGER,
+            FOREIGN KEY(user_id) REFERENCES usermaster(user_id)
+        );
+
+        INSERT INTO department (dept_id, dept_name) VALUES
+          (1, 'Engineering'), (2, 'Sales'), (3, 'HR');
+
+        INSERT INTO usermaster (user_id, name, email, dept_id, salary, hire_date) VALUES
+          (1, 'Asha Patel', 'asha@example.com', 1, 95000, '2021-04-10'),
+          (2, 'Rohit Kumar', 'rohit@example.com', 2, 72000, '2020-08-23'),
+          (3, 'Meera Singh', 'meera@example.com', 1, 105000, '2019-01-15'),
+          (4, 'Vikram Joshi', 'vikram@example.com', 3, 58000, '2022-11-01'),
+          (5, 'Vikram Rathod', 'vrathod@example.com', 2, 60000, '2022-11-01'),
+          (6, 'Raha Joshi', 'raha@example.com', 1, 67000, '2021-09-12'),
+          (7, 'Rohini Aoshi', 'rohini@example.com', 1, 72000, '2020-12-15'),
+          (8, 'Sahil Mehra', 'sahil@example.com', 2, 69000, '2019-05-20'),
+          (9, 'Priya Verma', 'priya@example.com', 1, 88000, '2021-03-30'),
+          (10, 'Karan Malhotra', 'karan@example.com', 2, 75000, '2022-01-18'),
+          (11, 'Anjali Rao', 'anjali@example.com', 3, 55000, '2020-07-22'),
+          (12, 'Deepak Sharma', 'deepak@example.com', 1, 98000, '2019-11-11'),
+          (13, 'Neha Gupta', 'neha@example.com', 2, 71000, '2021-06-05'),
+          (14, 'Amit Singh', 'amit@example.com', 1, 102000, '2020-02-28'),
+          (15, 'Simran Kaur', 'simran@example.com', 3, 59000, '2022-03-10'),
+          (16, 'Rahul Jain', 'rahul@example.com', 1, 87000, '2019-10-10'),
+          (17, 'Tina D’Souza', 'tina@example.com', 2, 73000, '2020-08-01'),
+          (18, 'Vivek Nair', 'vivek@example.com', 1, 99000, '2021-01-25'),
+          (19, 'Megha Iyer', 'megha@example.com', 3, 56000, '2021-12-12'),
+          (20, 'Rajan Kumar', 'rajan@example.com', 2, 68000, '2022-06-30');
+
+        INSERT INTO UserSkillAndRatings (user_id, skill, rating) VALUES
+          (1, 'Python', 9), (1, 'SQL', 8),
+          (2, 'Negotiation', 7), (2, 'Excel', 6),
+          (3, 'Python', 10), (3, 'System Design', 8),
+          (4, 'Recruitment', 9),
+          (5, 'Negotiation', 8), (5, 'Salesforce', 7),
+          (6, 'Python', 8), (6, 'Java', 7),
+          (7, 'Python', 9), (7, 'SQL', 8),
+          (8, 'Excel', 9), (8, 'Negotiation', 6),
+          (9, 'Python', 8), (9, 'System Design', 7),
+          (10, 'Sales', 8),
+          (11, 'Recruitment', 7),
+          (12, 'Python', 10),
+          (13, 'Excel', 8),
+          (14, 'System Design', 9),
+          (15, 'HR', 8),
+          (16, 'Python', 9),
+          (17, 'Sales', 7),
+          -- Original error was here. Vivek Nair's entry was accidentally doubled and commented with '#'.
+          -- Correcting it to ensure only valid SQL is used.
+          (18, 'Python', 10), -- Vivek Nair
+          (19, 'Recruitment', 9),
+          (20, 'Negotiation', 8);
+    """))
+    conn.commit()
+    conn.close()
+    return path
